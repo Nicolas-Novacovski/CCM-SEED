@@ -1,6 +1,7 @@
 
 export enum UserRole {
   ADMIN = 'ADMIN_SEED',
+  NRE = 'CHEFE_NRE',
   MEIV = 'MEIV',
   DIRETIVA = 'EQUIPE_DIRETIVA'
 }
@@ -14,10 +15,11 @@ export interface User {
   id: string;
   name: string;
   role: UserRole;
-  schoolId?: string; // Optional because ADMIN might not be tied to one school
+  schoolId?: string; // Optional because ADMIN/NRE might not be tied to one school
+  nre?: string; // Optional: specific for NRE role
   cpf: string;
-  ordemServico?: string; // New field based on screenshot
-  createdAt?: string; // New field based on screenshot
+  ordemServico?: string;
+  createdAt?: string;
   status: 'ATIVO' | 'INATIVO';
 }
 

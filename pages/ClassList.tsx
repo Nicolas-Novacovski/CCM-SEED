@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Eye, Download, ArrowLeft } from 'lucide-react';
 import { Classroom, School } from '../types';
@@ -30,7 +31,7 @@ export const ClassList: React.FC<ClassListProps> = ({ onSelectClass, selectedSch
         )}
         
         <div className="flex justify-between items-center bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-          <div className="flex flex-col">
+          <div className="flex flex-col w-full">
              <span className="text-sm text-gray-500 font-medium">
                {selectedSchool ? `Turmas de: ${selectedSchool.name}` : 'Todas as Turmas'}
              </span>
@@ -38,14 +39,10 @@ export const ClassList: React.FC<ClassListProps> = ({ onSelectClass, selectedSch
                 <input 
                   type="text" 
                   placeholder="Buscar turma..." 
-                  className="w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233546]"
+                  className="w-full md:w-64 px-4 py-2 bg-white text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233546]"
                 />
              </div>
           </div>
-          <button className="flex items-center gap-2 bg-[#233546] text-white px-4 py-2 rounded-lg hover:bg-[#24485D] transition-colors shadow-sm">
-            <Download className="w-4 h-4" />
-            Exportar Relatório
-          </button>
         </div>
       </div>
 

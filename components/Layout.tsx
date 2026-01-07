@@ -1,7 +1,8 @@
+
 import React from 'react';
 import { Sidebar } from './Sidebar';
 import { ViewState, UserRole } from '../types';
-import { User, Bell, ChevronDown, CalendarClock } from 'lucide-react';
+import { User, ChevronDown, CalendarClock } from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -82,21 +83,17 @@ export const Layout: React.FC<LayoutProps> = ({
               className="text-sm bg-transparent font-medium text-[#233546] outline-none cursor-pointer"
              >
                <option value={UserRole.ADMIN}>Admin (SEED)</option>
+               <option value={UserRole.NRE}>Chefe NRE</option>
                <option value={UserRole.MEIV}>MEIV</option>
                <option value={UserRole.DIRETIVA}>Diretiva</option>
              </select>
            </div>
 
           <div className="flex items-center gap-4">
-            <button className="relative p-2 text-gray-400 hover:text-[#233546] transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
-            <div className="h-8 w-px bg-gray-200"></div>
             <div className="flex items-center gap-3 cursor-pointer group">
               <div className="text-right hidden sm:block">
                 <p className="text-sm font-bold text-[#233546] group-hover:text-[#24485D]">
-                  {userRole === UserRole.ADMIN ? 'Admin Geral' : 'Usuário Escola'}
+                  {userRole === UserRole.ADMIN ? 'Admin Geral' : (userRole === UserRole.NRE ? 'Chefe NRE' : 'Usuário Escola')}
                 </p>
                 <p className="text-xs text-gray-500">{userRole}</p>
               </div>

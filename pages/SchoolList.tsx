@@ -1,26 +1,36 @@
+
 import React, { useState } from 'react';
-import { School as SchoolIcon, MapPin, ChevronRight, Search, Filter, Building2, Map } from 'lucide-react';
-import { School } from '../types';
+import { School as SchoolIcon, MapPin, ChevronRight, Search, Building2, Map } from 'lucide-react';
+import { School, UserRole } from '../types';
 import { MOCK_SCHOOLS } from '../constants';
 
 interface SchoolListProps {
   onSelectSchool: (school: School) => void;
+  userRole?: UserRole;
+  userNre?: string;
 }
 
-export const SchoolList: React.FC<SchoolListProps> = ({ onSelectSchool }) => {
+export const SchoolList: React.FC<SchoolListProps> = ({ onSelectSchool, userRole, userNre }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedNre, setSelectedNre] = useState('');
 
-  // Extract unique NREs
-  const availableNres = Array.from(new Set(MOCK_SCHOOLS.map(s => s.nre))).sort();
+  // Determine which schools to show based on role
+  let schoolsToShow = MOCK_SCHOOLS;
+  if (userRole === UserRole.NRE && userNre) {
+    schoolsToShow = MOCK_SCHOOLS.filter(s => s.nre === userNre);
+  }
+
+  // Extract unique NREs from the *allowed* schools
+  const availableNres = Array.from(new Set(schoolsToShow.map(s => s.nre))).sort();
 
   // Filter schools based on search and NRE
-  const filteredSchools = MOCK_SCHOOLS.filter(school => {
+  const filteredSchools = schoolsToShow.filter(school => {
     const matchesSearch = 
       school.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       school.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
       school.nre.toLowerCase().includes(searchTerm.toLowerCase());
     
+    // If NRE user, they are already filtered by their NRE, so selectedNre filter is redundant but harmless unless they want to filter specific NRE (which they only have 1)
     const matchesNre = selectedNre ? school.nre === selectedNre : true;
 
     return matchesSearch && matchesNre;
@@ -45,38 +55,33 @@ export const SchoolList: React.FC<SchoolListProps> = ({ onSelectSchool }) => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar instituição, cidade..." 
-              className="w-full pl-12 pr-4 py-3 bg-transparent border-none rounded-xl focus:ring-0 text-gray-700 placeholder-gray-400 font-medium"
+              className="w-full pl-12 pr-4 py-3 bg-transparent border-none rounded-xl focus:ring-0 text-gray-900 placeholder-gray-400 font-medium"
             />
           </div>
           
           <div className="h-8 w-px bg-gray-200 my-auto hidden md:block"></div>
           
-          {/* NRE Dropdown */}
-          <div className="relative md:w-64">
-             <div className="absolute left-4 top-3.5 pointer-events-none">
-               <Map className="w-5 h-5 text-gray-400" />
-             </div>
-             <select 
-              value={selectedNre}
-              onChange={(e) => setSelectedNre(e.target.value)}
-              className="w-full pl-12 pr-10 py-3 bg-transparent border-none rounded-xl focus:ring-0 text-gray-700 font-medium appearance-none cursor-pointer"
-             >
-               <option value="">Todos os NREs</option>
-               {availableNres.map(nre => (
-                 <option key={nre} value={nre}>{nre}</option>
-               ))}
-             </select>
-             <div className="absolute right-4 top-4 pointer-events-none">
-                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-             </div>
-          </div>
-
-          <div className="h-8 w-px bg-gray-200 my-auto hidden md:block"></div>
-
-          <button className="flex items-center gap-2 px-6 py-3 hover:bg-gray-50 text-gray-600 rounded-xl transition-colors font-medium">
-            <Filter className="w-4 h-4" />
-            <span>Mais Filtros</span>
-          </button>
+          {/* NRE Dropdown - Only show if user is Admin or if there are multiple NREs available */}
+          {userRole !== UserRole.NRE && (
+            <div className="relative md:w-64">
+               <div className="absolute left-4 top-3.5 pointer-events-none">
+                 <Map className="w-5 h-5 text-gray-400" />
+               </div>
+               <select 
+                value={selectedNre}
+                onChange={(e) => setSelectedNre(e.target.value)}
+                className="w-full pl-12 pr-10 py-3 bg-transparent border-none rounded-xl focus:ring-0 text-gray-900 font-medium appearance-none cursor-pointer"
+               >
+                 <option value="">Todos os NREs</option>
+                 {availableNres.map(nre => (
+                   <option key={nre} value={nre}>{nre}</option>
+                 ))}
+               </select>
+               <div className="absolute right-4 top-4 pointer-events-none">
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+               </div>
+            </div>
+          )}
         </div>
       </div>
 

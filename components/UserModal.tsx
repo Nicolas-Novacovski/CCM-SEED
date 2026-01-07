@@ -58,6 +58,10 @@ export const UserModal: React.FC<UserModalProps> = ({
             setSelectedSchoolId(userToEdit.schoolId);
             const school = schools.find(s => s.id === userToEdit.schoolId);
             if (school) setSelectedNre(school.nre);
+         } else if (userToEdit.nre) {
+             // For NRE role
+             setSelectedNre(userToEdit.nre);
+             setSelectedSchoolId('');
          } else {
             setSelectedSchoolId('');
             setSelectedNre('');
@@ -92,6 +96,7 @@ export const UserModal: React.FC<UserModalProps> = ({
         cpf,
         role: isRestricted ? UserRole.MEIV : role,
         schoolId: (role === UserRole.MEIV || role === UserRole.DIRETIVA) ? selectedSchoolId : undefined,
+        nre: role === UserRole.NRE ? selectedNre : undefined,
         ordemServico,
         createdAt
       });
@@ -142,7 +147,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: João da Silva"
-                  className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300"
+                  className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300"
                 />
               </div>
 
@@ -155,7 +160,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                   value={cpf}
                   onChange={(e) => setCpf(e.target.value)}
                   placeholder="000.000.000-00"
-                  className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300 font-mono"
+                  className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300 font-mono"
                 />
               </div>
 
@@ -167,10 +172,11 @@ export const UserModal: React.FC<UserModalProps> = ({
                     value={isRestricted ? UserRole.MEIV : role}
                     onChange={(e) => setRole(e.target.value as UserRole)}
                     disabled={isRestricted}
-                    className={`w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted ? 'bg-gray-100 text-gray-500' : ''}`}
+                    className={`w-full px-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted ? 'bg-gray-100 text-gray-500' : ''}`}
                   >
                     <option value={UserRole.MEIV}>MEIV (Militar Estadual Inativo Voluntário)</option>
                     {!isRestricted && <option value={UserRole.DIRETIVA}>Equipe Diretiva</option>}
+                    {!isRestricted && <option value={UserRole.NRE}>Chefe de NRE</option>}
                     {!isRestricted && <option value={UserRole.ADMIN}>Administrador (SEED)</option>}
                   </select>
                   <div className="absolute right-4 top-4 pointer-events-none">
@@ -180,7 +186,7 @@ export const UserModal: React.FC<UserModalProps> = ({
               </div>
 
               {/* Escola e NRE Section */}
-              {(role === UserRole.MEIV || role === UserRole.DIRETIVA) && (
+              {(role === UserRole.MEIV || role === UserRole.DIRETIVA || role === UserRole.NRE) && (
                  <>
                    {/* NRE Selection (Now comes FIRST) */}
                    <div className="space-y-2">
@@ -191,7 +197,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                           value={selectedNre}
                           onChange={handleNreChange}
                           disabled={isRestricted}
-                          className={`w-full pl-12 pr-10 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted ? 'bg-gray-100 text-gray-500' : ''}`}
+                          className={`w-full pl-12 pr-10 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted ? 'bg-gray-100 text-gray-500' : ''}`}
                         >
                           <option value="">Selecione um Núcleo...</option>
                           {availableNres.map(nre => (
@@ -204,29 +210,31 @@ export const UserModal: React.FC<UserModalProps> = ({
                      </div>
                    </div>
 
-                   {/* School Selection (Filtered by NRE) */}
-                   <div className="space-y-2">
-                     <label className="text-sm font-medium text-gray-700 ml-1">Escola</label>
-                     <div className="relative">
-                       <Building className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
-                       <select 
-                         value={isRestricted ? currentSchoolId : selectedSchoolId}
-                         onChange={(e) => setSelectedSchoolId(e.target.value)}
-                         disabled={isRestricted || !selectedNre}
-                         className={`w-full pl-12 pr-10 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted || !selectedNre ? 'bg-gray-100 text-gray-500' : ''}`}
-                       >
-                         <option value="">
-                           {!selectedNre ? 'Selecione um NRE primeiro' : 'Selecione a Escola...'}
-                         </option>
-                         {filteredSchools.map(school => (
-                           <option key={school.id} value={school.id}>{school.name}</option>
-                         ))}
-                       </select>
-                       <div className="absolute right-4 top-4 pointer-events-none">
-                          <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                   {/* School Selection (Filtered by NRE) - Hidden if role is NRE */}
+                   {role !== UserRole.NRE && (
+                     <div className="space-y-2">
+                       <label className="text-sm font-medium text-gray-700 ml-1">Escola</label>
+                       <div className="relative">
+                         <Building className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
+                         <select 
+                           value={isRestricted ? currentSchoolId : selectedSchoolId}
+                           onChange={(e) => setSelectedSchoolId(e.target.value)}
+                           disabled={isRestricted || !selectedNre}
+                           className={`w-full pl-12 pr-10 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] appearance-none transition-all ${isRestricted || !selectedNre ? 'bg-gray-100 text-gray-500' : ''}`}
+                         >
+                           <option value="">
+                             {!selectedNre ? 'Selecione um NRE primeiro' : 'Selecione a Escola...'}
+                           </option>
+                           {filteredSchools.map(school => (
+                             <option key={school.id} value={school.id}>{school.name}</option>
+                           ))}
+                         </select>
+                         <div className="absolute right-4 top-4 pointer-events-none">
+                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                         </div>
                        </div>
                      </div>
-                   </div>
+                   )}
                  </>
               )}
 
@@ -238,7 +246,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                   value={ordemServico}
                   onChange={(e) => setOrdemServico(e.target.value)}
                   placeholder="00000000"
-                  className="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300"
+                  className="w-full px-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all placeholder-gray-300"
                 />
               </div>
 
@@ -251,7 +259,7 @@ export const UserModal: React.FC<UserModalProps> = ({
                     type="date" 
                     value={createdAt}
                     onChange={(e) => setCreatedAt(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all text-gray-700"
+                    className="w-full pl-12 pr-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all text-gray-700"
                   />
                 </div>
               </div>

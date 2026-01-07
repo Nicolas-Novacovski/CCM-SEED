@@ -15,6 +15,8 @@ export default function App() {
   const [role, setRole] = useState<UserRole>(UserRole.ADMIN);
   // Simulating logged in user's school (for MEIV/Diretiva)
   const userSchoolId = 'SCH01'; 
+  // Simulating logged in user's NRE (for NRE role)
+  const userNre = 'Curitiba';
 
   const [currentView, setCurrentView] = useState<ViewState>('SCHOOLS');
   const [selectedSchool, setSelectedSchool] = useState<School | null>(null);
@@ -37,7 +39,7 @@ export default function App() {
   // Navigation Logic
   // Reset view when role changes to simulate login
   useEffect(() => {
-    if (role === UserRole.ADMIN) {
+    if (role === UserRole.ADMIN || role === UserRole.NRE) {
       setCurrentView('SCHOOLS');
       setSelectedSchool(null);
       setSelectedClass(null);
@@ -139,17 +141,74 @@ export default function App() {
     setTargetStudentIds([]);
   };
 
+  // History Management Logic (Delete/Edit)
+  const handleDeleteFO = (studentId: string, historyId: string) => {
+    setStudents(prev => prev.map(s => {
+      if (s.id !== studentId) return s;
+      return {
+        ...s,
+        history: s.history.filter(h => h.id !== historyId)
+      };
+    }));
+  };
+
+  const handleBulkDeleteFO = (itemsToDelete: {studentId: string, historyId: string}[]) => {
+    setStudents(prev => prev.map(s => {
+      // Check if this student has items to delete
+      const itemsForThisStudent = itemsToDelete.filter(item => item.studentId === s.id);
+      if (itemsForThisStudent.length === 0) return s;
+      
+      const idsToDelete = itemsForThisStudent.map(i => i.historyId);
+      return {
+        ...s,
+        history: s.history.filter(h => !idsToDelete.includes(h.id))
+      };
+    }));
+  };
+
+  const handleEditFO = (studentId: string, historyId: string, newFoId: number, newDescription: string, newPoints: number) => {
+      setStudents(prev => prev.map(s => {
+        if (s.id !== studentId) return s;
+        return {
+          ...s,
+          history: s.history.map(h => {
+             if (h.id === historyId) {
+               return { ...h, foId: newFoId, description: newDescription, points: newPoints };
+             }
+             return h;
+          })
+        };
+      }));
+  };
+
+  const handleBulkEditFO = (items: {studentId: string, historyId: string}[], newFoId: number, newDescription: string, newPoints: number) => {
+    setStudents(prev => prev.map(s => {
+      const itemsToEditForStudent = items.filter(i => i.studentId === s.id).map(i => i.historyId);
+      if (itemsToEditForStudent.length === 0) return s;
+
+      return {
+        ...s,
+        history: s.history.map(h => {
+          if (itemsToEditForStudent.includes(h.id)) {
+             return { ...h, foId: newFoId, description: newDescription, points: newPoints };
+          }
+          return h;
+        })
+      };
+    }));
+  };
+
   const renderContent = () => {
     switch (currentView) {
       case 'SCHOOLS':
-        return <SchoolList onSelectSchool={handleSelectSchool} />;
+        return <SchoolList onSelectSchool={handleSelectSchool} userRole={role} userNre={userNre} />;
       case 'CLASSES':
         return (
           <ClassList 
             onSelectClass={handleSelectClass} 
             selectedSchool={selectedSchool}
-            // Only show back button if Admin and currently filtering by school
-            onBackToSchools={role === UserRole.ADMIN ? handleBackToSchools : undefined}
+            // Only show back button if Admin or NRE (who navigate hierarchy)
+            onBackToSchools={(role === UserRole.ADMIN || role === UserRole.NRE) ? handleBackToSchools : undefined}
           />
         );
       case 'STUDENTS':
@@ -161,6 +220,11 @@ export default function App() {
             onBack={handleBackToClasses} 
             onAddFO={(ids) => handleOpenFOModal(ids)}
             onOpenReport={() => setIsReportModalOpen(true)}
+            readOnly={role === UserRole.NRE}
+            onDeleteFO={handleDeleteFO}
+            onBulkDeleteFO={handleBulkDeleteFO}
+            onEditFO={handleEditFO}
+            onBulkEditFO={handleBulkEditFO}
           />
         ) : null;
       case 'ADMIN_MEIVS':

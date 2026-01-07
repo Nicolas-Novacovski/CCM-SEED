@@ -14,6 +14,7 @@ export const MOCK_USERS: User[] = [
   { id: 'U02', name: 'Sgt. Peixoto', role: UserRole.MEIV, schoolId: 'SCH01', cpf: '111.111.111-11', status: 'ATIVO', ordemServico: '102/2024', createdAt: '2024-02-10' },
   { id: 'U03', name: 'Diretora Maria', role: UserRole.DIRETIVA, schoolId: 'SCH01', cpf: '222.222.222-22', status: 'ATIVO', ordemServico: '055/2023', createdAt: '2023-05-20' },
   { id: 'U04', name: 'Cb. Silva', role: UserRole.MEIV, schoolId: 'SCH02', cpf: '333.333.333-33', status: 'ATIVO', ordemServico: '103/2024', createdAt: '2024-02-12' },
+  { id: 'U05', name: 'Chefe NRE Curitiba', role: UserRole.NRE, nre: 'Curitiba', cpf: '444.444.444-44', status: 'ATIVO', ordemServico: '099/2024', createdAt: '2024-01-20' },
 ];
 
 export const MOCK_FOS: FO[] = [

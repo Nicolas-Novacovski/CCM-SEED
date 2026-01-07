@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { X, Search, Check, AlertTriangle, Square, CheckSquare, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { FO, FOType } from '../types';
@@ -77,7 +78,8 @@ export const FOModal: React.FC<FOModalProps> = ({ isOpen, onClose, selectedStude
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-7xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+      {/* Changed max-h-[90vh] to h-[90vh] to force it to be large */}
+      <div className="bg-white w-full max-w-7xl rounded-2xl shadow-2xl flex flex-col h-[90vh]">
         
         {/* Header */}
         <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -126,7 +128,7 @@ export const FOModal: React.FC<FOModalProps> = ({ isOpen, onClose, selectedStude
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Pesquisar por descrição ou código..."
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233546]"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-white text-gray-900 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233546]"
             />
           </div>
         </div>

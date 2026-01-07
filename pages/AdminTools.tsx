@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Calendar, UserPlus, Trash2, RefreshCw, School, Shield, Briefcase, Search, Clock, CheckCircle2, AlertOctagon, Save, ArrowRight, Info, AlertCircle, Edit, Lock } from 'lucide-react';
+import { Calendar, UserPlus, Trash2, RefreshCw, School, Shield, Briefcase, Search, Clock, CheckCircle2, AlertOctagon, Save, ArrowRight, Info, AlertCircle, Edit, Lock, Map } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { MOCK_SCHOOLS } from '../constants';
 
@@ -28,15 +28,26 @@ export const AdminTools: React.FC<AdminToolsProps> = ({
   const [selectedTrimester, setSelectedTrimester] = useState(2);
   const [startDate, setStartDate] = useState("2025-05-13T08:00");
   const [endDate, setEndDate] = useState("2025-08-30T23:59");
+
+  // State for User Search
+  const [searchTerm, setSearchTerm] = useState('');
   
   // Logic to determine if a trimester is finished (Mocked logic: Trimester 1 is done)
   const isTrimesterFinished = selectedTrimester === 1;
 
   // --- MEIVS MANAGEMENT VIEW ---
   if (type === 'MEIVS') {
-    const filteredUsers = currentUserRole === UserRole.DIRETIVA 
+    let filteredUsers = currentUserRole === UserRole.DIRETIVA 
       ? users.filter(u => u.schoolId === currentSchoolId)
       : users.filter(u => u.role !== UserRole.ADMIN);
+
+    // Apply Search Filter
+    if (searchTerm) {
+      filteredUsers = filteredUsers.filter(u => 
+        u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        u.cpf.includes(searchTerm)
+      );
+    }
 
     const getRoleBadge = (role: UserRole) => {
       switch(role) {
@@ -44,6 +55,8 @@ export const AdminTools: React.FC<AdminToolsProps> = ({
           return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100"><Shield className="w-3 h-3"/> MEIV</span>;
         case UserRole.DIRETIVA:
           return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-100"><Briefcase className="w-3 h-3"/> Diretiva</span>;
+        case UserRole.NRE:
+          return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-100"><Map className="w-3 h-3"/> Chefe NRE</span>;
         default:
           return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">Admin</span>;
       }
@@ -67,61 +80,92 @@ export const AdminTools: React.FC<AdminToolsProps> = ({
           </button>
         </div>
 
+        {/* Search Bar */}
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+           <div className="relative">
+             <Search className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
+             <input 
+               type="text" 
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+               placeholder="Buscar usuário por nome ou CPF..." 
+               className="w-full pl-12 pr-4 py-3 bg-white text-gray-900 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#233546] transition-all"
+             />
+           </div>
+        </div>
+
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/50">
                 <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Usuário</th>
                 <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Função</th>
-                <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Vínculo Escolar</th>
+                <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Vínculo</th>
                 <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">CPF</th>
                 <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
                 <th className="px-6 py-5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {filteredUsers.map(user => {
-                 const schoolName = MOCK_SCHOOLS.find(s => s.id === user.schoolId)?.name || 'N/A';
-                 return (
-                  <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-5">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-[#233546]">{user.name}</span>
-                        <span className="text-xs text-gray-400">ID: {user.id}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">{getRoleBadge(user.role)}</td>
-                    <td className="px-6 py-5 text-sm text-gray-600">
-                      <div className="flex items-center gap-2">
-                        <School className="w-4 h-4 text-gray-400" />
-                        {schoolName}
-                      </div>
-                    </td>
-                    <td className="px-6 py-5 text-sm font-mono text-gray-500">{user.cpf}</td>
-                    <td className="px-6 py-5">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
-                        {user.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-5 flex justify-end gap-2">
-                      <button 
-                        onClick={() => onEditUser(user)}
-                        className="text-gray-400 hover:text-[#233546] hover:bg-gray-100 p-2 rounded-lg transition-colors"
-                        title="Editar Usuário"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button 
-                        onClick={() => onDeleteUser(user.id)}
-                        className="text-gray-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
-                        title="Excluir Usuário"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                 )
-              })}
+              {filteredUsers.length > 0 ? (
+                filteredUsers.map(user => {
+                   let vinculo = 'N/A';
+                   if (user.schoolId) {
+                     vinculo = MOCK_SCHOOLS.find(s => s.id === user.schoolId)?.name || 'Escola Desconhecida';
+                   } else if (user.nre) {
+                     vinculo = `NRE: ${user.nre}`;
+                   }
+
+                   return (
+                    <tr key={user.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-5">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-[#233546]">{user.name}</span>
+                          <span className="text-xs text-gray-400">ID: {user.id}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-5">{getRoleBadge(user.role)}</td>
+                      <td className="px-6 py-5 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          {user.nre ? <Map className="w-4 h-4 text-gray-400" /> : <School className="w-4 h-4 text-gray-400" />}
+                          {vinculo}
+                        </div>
+                      </td>
+                      <td className="px-6 py-5 text-sm font-mono text-gray-500">{user.cpf}</td>
+                      <td className="px-6 py-5">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
+                          {user.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-5 flex justify-end gap-2">
+                        <button 
+                          onClick={() => onEditUser(user)}
+                          className="text-gray-400 hover:text-[#233546] hover:bg-gray-100 p-2 rounded-lg transition-colors"
+                          title="Editar Usuário"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button 
+                          onClick={() => onDeleteUser(user.id)}
+                          className="text-gray-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
+                          title="Excluir Usuário"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                   )
+                })
+              ) : (
+                <tr>
+                   <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                     <div className="flex flex-col items-center gap-2">
+                       <Search className="w-8 h-8 text-gray-300" />
+                       <p>Nenhum usuário encontrado.</p>
+                     </div>
+                   </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
